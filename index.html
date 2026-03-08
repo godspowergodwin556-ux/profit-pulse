@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profit & Loss Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+
+        .results {
+            margin-top: 36px;
+            padding-top: 24px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 15px;
+        }
+
+        .result-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .profit-item .result-value {
+            color: #10b981;
+        }
+
+        .loss-item .result-value {
+            color: #ef4444;
+        }
+
+        .profit-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: 8px;
+        }
+
+        .profit-badge {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .loss-badge {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .neutral-badge {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .margin-info {
+            background: #f0f9ff;
+            border-left: 3px solid #3b82f6;
+            padding: 12px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #1e40af;
+            margin-top: 16px;
+        }
+
+        .margin-info strong {
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Profit & Loss Calculator</h1>
+        <p class="subtitle">Analyze your product performance instantly</p>
+
+        <form id="calculatorForm">
+            <div class="form-group">
+                <label for="productCost">Product Cost ($)</label>
+                <input 
+                    type="number" 
+                    id="productCost" 
+                    placeholder="Enter cost per unit"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="sellingPrice">Selling Price ($)</label>
+                <input 
+                    type="number" 
+                    id="sellingPrice" 
+                    placeholder="Enter selling price per unit"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="quantitySold">Quantity Sold (units)</label>
+                <input 
+                    type="number" 
+                    id="quantitySold" 
+                    placeholder="Enter number of units"
+                    min="0"
+                    step="1"
+                    required
+                >
+            </div>
+        </form>
+
+        <div class="results" id="results" style="display: none;">
+            <div class="result-item profit-item" id="profitLossItem">
+                <span class="result-label">
+                    Profit/Loss
+                    <span class="profit-indicator profit-badge" id="indicator">BREAK EVEN</span>
+                </span>
+                <span class="result-value" id="profitLoss">$0.00</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Total Revenue</span>
+                <span class="result-value" id="totalRevenue">$0.00</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Total Cost</span>
+                <span class="result-value" id="totalCost">$0.00</span>
+            </div>
+
+            <div class="margin-info">
+                <strong>Profit Margin:</strong> <span id="marginPercent">0%</span> | <strong>Per Unit:</strong> <span id="profitPerUnit">$0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('calculatorForm');
+        const inputs = form.querySelectorAll('input');
+        const resultsDiv = document.getElementById('results');
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        function calculate() {
+             const productCost = parseFloat(document.getElementById('productCost').value) || 0;
+             const sellingPrice = parseFloat(document.getElementById('sellingPrice').value) || 0;
+             const quantitySold = parseFloat(document.getElementById('quantitySold').value) || 0;
+
+             if (productCost === 0 || sellingPrice === 0 || quantitySold === 0) {
+                 resultsDiv.style.display = 'none';
+                 return;
+             }
+
+             const totalCost = productCost * quantitySold;
+             const totalRevenue = sellingPrice * quantitySold;
+             const profitLoss = totalRevenue - totalCost;
+             const profitPerUnit = sellingPrice - productCost;
+             const marginPercent = totalRevenue > 0 ? ((profitLoss / totalRevenue) * 100) : 0;
+
+             document.getElementById('totalCost').textContent = formatCurrency(totalCost);
+             document.getElementById('totalRevenue').textContent = formatCurrency(totalRevenue);
+             document.getElementById('profitLoss').textContent = formatCurrency(profitLoss);
+             document.getElementById('marginPercent').textContent = marginPercent.toFixed(2) + '%';
+             document.getElementById('profitPerUnit').textContent = formatCurrency(profitPerUnit);
+
+             const indicator = document.getElementById('indicator');
+             const profitLossItem = document.getElementById('profitLossItem');
+
+             profitLossItem.classList.remove('profit-item', 'loss-item');
+             indicator.classList.remove('profit-badge', 'loss-badge', 'neutral-badge');
+
+             if (profitLoss > 0) {
+                 profitLossItem.classList.add('profit-item');
+                 indicator.textContent = 'PROFIT';
+                 indicator.classList.add('profit-badge');
+             } else if (profitLoss < 0) {
+                 profitLossItem.classList.add('loss-item');
+                 indicator.textContent = 'LOSS';
+                 indicator.classList.add('loss-badge');
+             } else {
+                 indicator.textContent = 'BREAK EVEN';
+                 indicator.classList.add('neutral-badge');
+             }
+
+             resultsDiv.style.display = 'block';
+         }
+
+        inputs.forEach(input => {
+            input.addEventListener('input', calculate);
+            input.addEventListener('change', calculate);
+        });
+
+        calculate();
+    </script>
+</body>
+</html>
